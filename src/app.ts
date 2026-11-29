@@ -1,6 +1,7 @@
 import compression from "compression";
 import cors from "cors";
 import express from "express";
+import { userRouter } from "./modules/user/user.routes";
 
 const app = express();
 
@@ -10,11 +11,15 @@ app.use(compression()); // Compresses response bodies for faster delivery
 app.use(express.json()); // Parse incoming JSON requests
 
 app.use(
-  cors({
-    origin: "http://localhost:3000",
-    credentials: true,
-  })
-);
+    cors({
+        origin: true,
+        credentials: true,
+        methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allowedHeaders: ["Content-Type", "Authorization"]
+    })
+); 
+
+app.use("/api/v1/user",userRouter)
 
 app.get("/", (_req, res) => {
   res.send("API is running");
