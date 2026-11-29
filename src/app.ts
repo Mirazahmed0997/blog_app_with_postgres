@@ -16,13 +16,11 @@ app.use(
   })
 );
 
-// Default route for testing
 app.get("/", (_req, res) => {
   res.send("API is running");
 });
 
 
-// 404 Handler
 app.use((req, res, next) => {
   res.status(404).json({
     success: false,

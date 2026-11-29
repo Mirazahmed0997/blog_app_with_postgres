@@ -1,13 +1,27 @@
 import http, { Server } from "http";
 import app from "./app";
 import dotenv from "dotenv";
+import prisma from "./config/db";
 
 dotenv.config();
 
 let server: Server | null = null;
 
+
+async function connectionToDB()
+{
+  try {
+    await prisma.$connect();
+    console.log("Prisma Connected")
+  } catch (error) {
+    console.log(error)
+    process.exit(1);
+  }
+}
+
 async function startServer() {
   try {
+    await connectionToDB();
     server = http.createServer(app);
     server.listen(process.env.PORT, () => {
       console.log(`🚀 Server is running on port ${process.env.PORT}`);
