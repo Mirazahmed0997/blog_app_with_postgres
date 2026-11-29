@@ -2,14 +2,13 @@ import prisma from "../../config/db"
 import { Prisma, User } from "../../generated/prisma/client"
 
 
-const createUser= async(payload:Prisma.UserCreateInput): Promise<User>=>
+const createUser= async(payload:Prisma.UserCreateInput)=>
 {
     
-    console.log(payload)
-    const createdUser= await prisma.user.create({
-        data:payload
-    })
-    return createdUser
+    // const createdUser= await prisma.user.create({
+    //     data:payload
+    // })
+    // return createdUser
 }
 
 const getAllUsers = async () => {
@@ -25,7 +24,8 @@ const getAllUsers = async () => {
             isVerified: true,
             createdAt: true,
             updatedAt: true,
-            password: false
+            password: false,
+            post:true
         },
          orderBy: {
             createdAt: "desc"
@@ -42,7 +42,21 @@ const getUserByID=async(id : number)=>
     const user= await prisma.user.findUnique({
         where:{
             id:id
-        }
+        },
+        select: {
+            id: true,
+            name: true,
+            email: true,
+            phone: true,
+            picture: true,
+            role: true,
+            status: true,
+            isVerified: true,
+            createdAt: true,
+            updatedAt: true,
+            password: false,
+            post:true
+        },
     })
 
     return user
@@ -59,9 +73,20 @@ const updateUser =async(id : number,payload: Prisma.UserCreateInput)=>
     })
 }
 
+const deleteUser=async(id:number)=>{
+    const deletedUser= await prisma.user.delete({
+        where:{
+            id:id
+        }
+    })
+
+    return deletedUser
+}
+
 export const UserService={
     createUser,
     getAllUsers,
     getUserByID,
-    updateUser
+    updateUser,
+    deleteUser
 }
