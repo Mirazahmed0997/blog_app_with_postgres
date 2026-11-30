@@ -13,10 +13,48 @@ const createPost=async (payload: Prisma.postCreateInput)=>
 }
 
 
-const getAllPosts=async()=>
+const getAllPosts=async({page=1,limit=10,search,isFeatured,tags}:{page?:number,limit?:number,search?:string, isFeatured?:boolean, tags?:String[]})=>
 {
-    const allposts= await prisma.post.findMany();
-    return allposts;
+    console.log(tags)
+    const skip = (page-1)*limit;
+    const where :any={
+        AND:[
+            search && {
+            OR:[
+                {title:{contains:search,mode:'insensitive'}},
+                {content:{contains:search,mode:'insensitive'}}
+            ]
+        },
+        
+            typeof isFeatured==='boolean' && {isFeatured},
+            (tags && tags.length>0) &&{ tags:{hasEvery:tags}}
+        
+        ].filter(Boolean)
+    }
+
+         
+    const allposts= await prisma.post.findMany({
+        skip,
+        take:limit,
+        where: where,
+        orderBy:{
+            createdAt:'desc'
+        }
+    });
+
+    const total = await prisma.post.count({ where });
+
+    return {
+        data:allposts,
+        pagination:{
+        page,
+        limit,
+        total,
+        totalPage: Math.ceil(total / limit),
+        hasNextPage: page < Math.ceil(total / limit),
+        hasPrevPage: page > 1
+        }
+    };
 }
 
 
