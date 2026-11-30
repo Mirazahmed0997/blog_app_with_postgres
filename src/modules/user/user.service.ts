@@ -4,11 +4,10 @@ import { Prisma, User } from "../../generated/prisma/client"
 
 const createUser= async(payload:Prisma.UserCreateInput)=>
 {
-    
-    // const createdUser= await prisma.user.create({
-    //     data:payload
-    // })
-    // return createdUser
+    const createdUser= await prisma.user.create({
+        data:payload
+    })
+    return createdUser
 }
 
 const getAllUsers = async () => {
