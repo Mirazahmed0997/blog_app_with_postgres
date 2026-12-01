@@ -58,15 +58,30 @@ const getAllPosts=async({page=1,limit=10,search,isFeatured,tags}:{page?:number,l
 }
 
 
+
 const getPostById=async(id:number)=>
 {
-    const postById= await prisma.post.findUnique({
+    const result=await prisma.$transaction(async(tx)=>{
+
+        await tx.post.update({
         where:{
             id:id
-        }
+        },
+        data:{views:{
+            increment:1
+        }}
+    })
+    const postById= await tx.post.findUnique({
+        where:{
+            id:id
+        },
+        include:{author:true}
     })
 
-    return postById;
+    return postById
+
+    })
+    return result;
 }
 
 const updatePost=async(id:number,payload:postCreateInput)=>
