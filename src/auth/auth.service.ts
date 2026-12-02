@@ -1,4 +1,5 @@
 import prisma from "../config/db"
+import { UserCreateInput } from "../generated/prisma/models"
 
 
 const loginWithEmail = async (payload:{email:string,password:string})=>
@@ -24,6 +25,29 @@ const loginWithEmail = async (payload:{email:string,password:string})=>
     }
 }
 
+
+const authWithGoogle=async(data:UserCreateInput)=>
+{
+    let user = await prisma.user.findUnique({
+        where:{
+            email:data.email
+        }
+    })
+
+    if (!user)
+    {
+        user= await prisma.user.create({
+            data
+        })
+
+        return user
+    }
+}
+
+
+
+
 export const authService={
-    loginWithEmail
+    loginWithEmail,
+    authWithGoogle
 }

@@ -23,7 +23,7 @@ app.use(
 
 app.use("/api/v1/user",userRouter)
 app.use("/api/v1/post",postRouter)
-app.use("/api/v1/login",authRouter)
+app.use("/api/v1",authRouter)
 
 app.get("/", (_req, res) => {
   res.send("API is running");

@@ -12,6 +12,16 @@ const loginWithEmail=async(req:Request,res:Response)=>{
 }
 
 
+const authWithGoogle=async(req:Request,res:Response)=>{
+    try {
+        const result= await authService.authWithGoogle(req.body)
+    } catch (error) {
+        res.status(500).json(error)
+    }
+}
+
+
 export const authController={
-    loginWithEmail
+    loginWithEmail,
+    authWithGoogle
 }

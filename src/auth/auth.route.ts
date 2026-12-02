@@ -3,6 +3,7 @@ import { authController } from './auth.controller'
 
 const router=express.Router()
 
-router.post('/',authController.loginWithEmail)
+router.post('/login',authController.loginWithEmail)
+router.post('/authGoogle',authController.authWithGoogle)
 
 export const authRouter=router

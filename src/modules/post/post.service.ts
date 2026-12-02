@@ -107,10 +107,66 @@ const deletePost =async(id:number)=>
     return deletedpost
 }
 
+const getBlogState=async()=>{
+   return await prisma.$transaction(async(tx)=>{
+    const aggregates=await tx.post.aggregate({
+        _count:true,
+        _sum:{views:true},
+        _max:{views:true},
+        _min:{views:true},
+        _avg:{views:true}
+    })
+
+    const featuredCount= await tx.post.count({
+        where:{
+            isFeatured:true
+        }
+    })
+
+    const topViewdFeature=await tx.post.findFirst({
+        where:
+        {
+            isFeatured:true
+        },
+        orderBy:{
+            views:'desc'
+        }
+    })
+
+    const lastWeek=new Date();
+    lastWeek.setDate(lastWeek.getDate()-7)
+
+    const lastWeekPostCount=await tx.post.count({
+        where:{
+            createdAt:{
+                gte:lastWeek
+            }
+        }
+    })
+
+    return {
+        states:{
+            totalPosts : aggregates._count,
+            maxView:aggregates._max,
+            minViews:aggregates._min,
+            totalViews:aggregates._sum
+        },
+        featured:{
+            count:featuredCount,
+            topFeatured:topViewdFeature
+        },
+        lastWeekPostCount:{
+            lastWeekPostCount:lastWeekPostCount
+        }
+    }
+   })
+}
+
 export const postService={
     createPost,
     getAllPosts,
     getPostById,
     updatePost,
-    deletePost
+    deletePost,
+    getBlogState
 }

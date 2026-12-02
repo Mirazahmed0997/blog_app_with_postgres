@@ -122,10 +122,25 @@ const deletePost=async(req:Request,res:Response)=>
     }
 
 
+const getBlogState=async(req:Request,res:Response)=>
+{
+    try {
+        const result= await postService.getBlogState()
+        return res.json(result)
+    } catch (error) {
+        return res.status(500).json({
+            success:false,
+            message:"Internal server error"
+        })
+    }
+}
+
+
 export const postController={
     createPost,
     getAllPosts,
     getPostById,
     updatePost,
-    deletePost
+    deletePost,
+    getBlogState
 }
